@@ -27,6 +27,8 @@ export default function FollowStep() {
       for (const u of (suggestions.data ?? []).slice(0, 5))
         if (!u.isFollowing) await backend.follow(u.profile.id);
       await qc.invalidateQueries({ queryKey: queryKeys.suggestions });
+    } catch (err) {
+      toast.show(errorMessage(t, err), 'error');
     } finally {
       setFollowingTop(false);
     }
@@ -40,6 +42,8 @@ export default function FollowStep() {
       cta={t('onboarding.follow.finish')}
       ctaTestID="onboarding-finish"
       loading={busy}
+      // Don't finish while follows are still being saved.
+      nextDisabled={followingTop}
       onNext={async () => {
         setBusy(true);
         try {
@@ -58,6 +62,8 @@ export default function FollowStep() {
         label={t('onboarding.follow.followTop5')}
         variant="gradient"
         loading={followingTop}
+        // Pressing before the list loads would silently follow nobody.
+        disabled={!suggestions.data?.length}
         onPress={() => void followTop5()}
       />
       {suggestions.isLoading ? (

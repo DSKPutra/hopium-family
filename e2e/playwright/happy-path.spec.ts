@@ -1,69 +1,18 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-/** Stack screens stay mounted, so always target the visible instance. */
-const tid = (page: Page, id: string): Locator =>
-  page.locator(`[data-testid="${id}"]:visible`).last();
-
-async function step(page: Page, heading: string) {
-  await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-}
-
-async function onboard(page: Page, username: string) {
-  await page.goto('/');
-  await tid(page, 'continue-email').click();
-  await step(page, "what's your email?");
-  await tid(page, 'email-input').fill(`${username}@example.com`);
-  await tid(page, 'send-code').click();
-  await step(page, 'check your inbox');
-  await tid(page, 'otp-0').fill('123456');
-  await step(page, 'pick your username');
-  await tid(page, 'username-input').fill(username);
-  await expect(page.getByText(`@${username} is available`)).toBeVisible();
-  await tid(page, 'onboarding-next').click();
-  await step(page, 'set up your profile');
-  await tid(page, 'onboarding-next').click();
-  await step(page, 'what are you into?');
-  await tid(page, 'interest-memecoins').click();
-  await tid(page, 'onboarding-next').click();
-  await step(page, 'where are you trading from?');
-  await page.getByText('Indonesia', { exact: true }).click();
-  await tid(page, 'birth-year-input').fill('1995');
-  await tid(page, 'onboarding-next').click();
-  await step(page, 'Before you trade');
-  await tid(page, 'risk-checkbox').scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 4000);
-  await tid(page, 'risk-checkbox').click();
-  await tid(page, 'risk-continue').click();
-  await step(page, 'follow some legends');
-  await tid(page, 'follow-top5').click();
-  await page.waitForTimeout(1500);
-  await tid(page, 'onboarding-finish').click();
-  await expect(page.getByText('legends are buying 🔥')).toBeVisible();
-}
+import { onboard, placeOrder, tid } from './helpers';
 
 test('onboarding → follow → buy $HOPE → profile → thesis → language', async ({ page }) => {
   const username = `e2e_${Date.now().toString(36)}`;
   await onboard(page, username);
 
-  // Buy $25 of $HOPE (retry once on simulated network failures).
+  // Buy $25 of $HOPE (placeOrder retries simulated failures and expired quotes).
   await page.goto('/asset/HOPE');
   await expect(tid(page, 'asset-price')).toBeVisible();
-  for (let attempt = 0; attempt < 3; attempt++) {
-    await tid(page, 'asset-buy').click();
-    await tid(page, 'chip-25').click();
-    await expect(tid(page, 'quote-breakdown')).toBeVisible();
-    await tid(page, 'order-confirm').click();
-    const outcome = await Promise.race([
-      tid(page, 'order-success')
-        .waitFor()
-        .then(() => 'ok'),
-      tid(page, 'order-failure')
-        .waitFor()
-        .then(() => 'fail'),
-    ]);
-    if (outcome === 'ok') break;
-    await page.keyboard.press('Escape');
-  }
+  await tid(page, 'asset-buy').click();
+  await tid(page, 'chip-25').click();
+  await expect(tid(page, 'quote-breakdown')).toBeVisible();
+  await placeOrder(page);
   await expect(page.getByText('order filled')).toBeVisible();
   await tid(page, 'order-done').click();
 
