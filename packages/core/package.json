@@ -9,7 +9,7 @@
   "sideEffects": false,
   "devDependencies": {
     "@types/node": "^26.6.2",
-    "ts-jest": "^29.4.13"
+    "ts-jest": "^29.4.15"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",
