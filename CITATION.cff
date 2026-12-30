@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "hopium family"
+abstract: "hopium.family — social trading super-app (web + iOS + Android, one Expo codebase). Demo mode, no real funds."
+type: software
+authors:
+  - family-names: "Putra"
+    given-names: "Dea Saka Kurnia"
+    alias: "DSKPutra"
+repository-code: "https://github.com/DSKPutra/hopium-family"
+url: "https://github.com/DSKPutra/hopium-family"
